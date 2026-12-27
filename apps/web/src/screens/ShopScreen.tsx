@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
 import { Check, CrownSimple, Sparkle } from '@phosphor-icons/react';
 import {
   COSMETICS_CATALOG,
@@ -184,16 +183,13 @@ export function ShopScreen({ user, lang, onUserUpdated }: ShopScreenProps) {
                   haptics.select();
                   setProPlan(planKey);
                 }}
-                className="relative rounded-2xl border border-white/12 bg-white/[0.04] p-3 text-left transition-colors duration-150"
+                className={`pressable relative rounded-2xl border p-3 text-left transition-colors duration-150 ${
+                  active
+                    ? 'border-white/85 bg-white/[0.14]'
+                    : 'border-white/12 bg-white/[0.04]'
+                }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="pro-plan-highlight"
-                    transition={{ type: 'spring', bounce: 0.14, duration: 0.34 }}
-                    className="pointer-events-none absolute inset-0 rounded-2xl border border-white/80 bg-white/[0.12]"
-                  />
-                )}
-                <div className="relative z-10 flex items-center justify-between">
+                <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-white">{cfg.label[lang]}</span>
                   {cfg.discountPercent > 0 && (
                     <span className="rounded-md bg-[#10B981]/25 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#34D399]">

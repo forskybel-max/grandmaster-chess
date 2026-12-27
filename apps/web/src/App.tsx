@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { MotionConfig, motion } from 'motion/react';
 import { Toaster, toast } from 'sonner';
 import {
   CrownSimple,
@@ -26,7 +25,6 @@ import { AnalysisScreen } from './screens/AnalysisScreen';
 import { ShopScreen } from './screens/ShopScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { LiveOrb } from './components/kinetic/LiveOrb';
-import { ViewTransition } from './components/ui/ViewTransition';
 import { api, getSocket } from './lib/api';
 import { getStartParam, haptics, initTelegramApp, setDevUserKey } from './lib/telegram';
 
@@ -38,6 +36,13 @@ export function App() {
   const [botUsername, setBotUsername] = useState('grandmaster_chess_bot');
   const [loading, setLoading] = useState(true);
   const [[tab, tabDirection], setTabState] = useState<[TabKey, number]>(['play', 0]);
+  const [visitedTabs, setVisitedTabs] = useState<Record<TabKey, boolean>>({
+    play: true,
+    friends: false,
+    puzzles: false,
+    shop: false,
+    profile: false,
+  });
 
   const [liveGame, setLiveGame] = useState<GameStateDTO | null>(null);
   const [botSession, setBotSession] = useState<{
@@ -55,6 +60,7 @@ export function App() {
 
   const selectTab = useCallback((next: TabKey) => {
     window.scrollTo(0, 0);
+    setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
     setTabState(([prev]) => {
       if (prev === next) return [prev, 0];
       const dir = TAB_ORDER.indexOf(next) > TAB_ORDER.indexOf(prev) ? 1 : -1;
@@ -215,63 +221,57 @@ export function App() {
     { key: 'profile', label: t(lang, 'nav_profile'), icon: UserCircle },
   ];
 
-  return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-[100dvh] w-full bg-[#F5F5F7] text-[#0A0A0D]">
-        <Toaster
-          position="bottom-center"
-          offset={86}
-          toastOptions={{
-            style: {
-              background: '#0A0A0D',
-              color: '#FFFFFF',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '14px',
-            },
-          }}
-        />
+  const tabAnimClass =
+    tabDirection > 0 ? 'gm-anim-right' : tabDirection < 0 ? 'gm-anim-left' : '';
 
-        <main className="mx-auto min-h-[100dvh] w-full max-w-[460px] px-4 pt-3">
-          {analysisSession ? (
-            <motion.div
-              key="overlay-analysis"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            >
-              <AnalysisScreen
-                user={user}
-                lang={lang}
-                moves={analysisSession.moves}
-                orientation={analysisSession.orientation}
-                onExit={() => setAnalysisSession(null)}
-              />
-            </motion.div>
-          ) : liveGame || botSession ? (
-            <motion.div
-              key="overlay-play"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            >
-              <PlayScreen
-                user={user}
-                lang={lang}
-                liveGame={liveGame}
-                botSession={botSession}
-                onExit={() => {
-                  setLiveGame(null);
-                  setBotSession(null);
-                  void loadUser();
-                }}
-                onGameUpdated={setLiveGame}
-                onRefreshUser={() => void loadUser()}
-                onLaunchAnalysis={handleLaunchAnalysis}
-              />
-            </motion.div>
-          ) : (
-            <ViewTransition viewKey={tab} direction={tabDirection} distance={14}>
-              {tab === 'play' && (
+  return (
+    <div className="min-h-[100dvh] w-full bg-[#F5F5F7] text-[#0A0A0D]">
+      <Toaster
+        position="bottom-center"
+        offset={86}
+        toastOptions={{
+          style: {
+            background: '#0A0A0D',
+            color: '#FFFFFF',
+            border: '1px solid rgba(255,255,255,0.1)',
+            borderRadius: '14px',
+          },
+        }}
+      />
+
+      <main className="mx-auto min-h-[100dvh] w-full max-w-[460px] px-4 pt-3">
+        {analysisSession ? (
+          <div key="overlay-analysis" className="gm-anim-up">
+            <AnalysisScreen
+              user={user}
+              lang={lang}
+              moves={analysisSession.moves}
+              orientation={analysisSession.orientation}
+              onExit={() => setAnalysisSession(null)}
+            />
+          </div>
+        ) : liveGame || botSession ? (
+          <div key="overlay-play" className="gm-anim-up">
+            <PlayScreen
+              user={user}
+              lang={lang}
+              liveGame={liveGame}
+              botSession={botSession}
+              onExit={() => {
+                setLiveGame(null);
+                setBotSession(null);
+                void loadUser();
+              }}
+              onGameUpdated={setLiveGame}
+              onRefreshUser={() => void loadUser()}
+              onLaunchAnalysis={handleLaunchAnalysis}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Keep-Alive Tabs: mounted lazily once and never destroyed on tab switch = 0ms lag! */}
+            {visitedTabs.play && (
+              <div className={tab === 'play' ? tabAnimClass : 'hidden'}>
                 <HomeScreen
                   user={user}
                   lang={lang}
@@ -286,27 +286,35 @@ export function App() {
                   onGoToPuzzles={() => selectTab('puzzles')}
                   onGoToShop={() => selectTab('shop')}
                 />
-              )}
-              {tab === 'friends' && (
+              </div>
+            )}
+            {visitedTabs.friends && (
+              <div className={tab === 'friends' ? tabAnimClass : 'hidden'}>
                 <FriendsScreen
                   user={user}
                   lang={lang}
                   botUsername={botUsername}
                   onOpenGame={(g) => setLiveGame(g)}
                 />
-              )}
-              {tab === 'puzzles' && (
+              </div>
+            )}
+            {visitedTabs.puzzles && (
+              <div className={tab === 'puzzles' ? tabAnimClass : 'hidden'}>
                 <PuzzlesScreen
                   user={user}
                   lang={lang}
                   onUserUpdated={setUser}
                   onGoToShop={() => selectTab('shop')}
                 />
-              )}
-              {tab === 'shop' && (
+              </div>
+            )}
+            {visitedTabs.shop && (
+              <div className={tab === 'shop' ? tabAnimClass : 'hidden'}>
                 <ShopScreen user={user} lang={lang} onUserUpdated={setUser} />
-              )}
-              {tab === 'profile' && (
+              </div>
+            )}
+            {visitedTabs.profile && (
+              <div className={tab === 'profile' ? tabAnimClass : 'hidden'}>
                 <ProfileScreen
                   user={user}
                   lang={lang}
@@ -315,71 +323,71 @@ export function App() {
                   onLaunchAnalysis={handleLaunchAnalysis}
                   onGoToShop={() => selectTab('shop')}
                 />
-              )}
-            </ViewTransition>
-          )}
-        </main>
-
-        {!inOverlayScreen && (
-          <nav className="floating-nav fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom,0px)]">
-            <div className="relative mx-auto grid max-w-[460px] grid-cols-5 px-2 py-2">
-              {/* Hardware-composited sliding obsidian pill — zero FLIP reflows */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3 left-2 flex justify-center transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                style={{
-                  width: 'calc((100% - 16px) / 5)',
-                  transform: `translate3d(${TAB_ORDER.indexOf(tab) * 100}%, 0, 0)`,
-                }}
-              >
-                <div className="h-7 w-12 rounded-full bg-[#0A0A0D] shadow-[0_3px_10px_rgba(10,10,13,0.20)]" />
               </div>
+            )}
+          </>
+        )}
+      </main>
 
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = tab === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => {
-                      haptics.select();
-                      selectTab(item.key);
-                    }}
-                    className="pressable relative z-10 flex flex-col items-center gap-1 rounded-2xl py-1"
-                  >
-                    <div className="flex h-7 w-12 items-center justify-center rounded-full">
-                      <span
-                        className={`flex items-center justify-center transition-colors duration-150 ${
-                          active ? 'text-white' : 'text-[#686D78]'
-                        }`}
-                      >
-                        <Icon
-                          className="h-[19px] w-[19px]"
-                          weight={active ? 'fill' : 'duotone'}
-                        />
-                      </span>
-                    </div>
+      {!inOverlayScreen && (
+        <nav className="floating-nav fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom,0px)]">
+          <div className="relative mx-auto grid max-w-[460px] grid-cols-5 px-2 py-2">
+            {/* Hardware-composited sliding obsidian pill — zero FLIP reflows */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-3 left-2 flex justify-center transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              style={{
+                width: 'calc((100% - 16px) / 5)',
+                transform: `translate3d(${TAB_ORDER.indexOf(tab) * 100}%, 0, 0)`,
+              }}
+            >
+              <div className="h-7 w-12 rounded-full bg-[#0A0A0D] shadow-[0_3px_10px_rgba(10,10,13,0.20)]" />
+            </div>
+
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    haptics.select();
+                    selectTab(item.key);
+                  }}
+                  className="pressable relative z-10 flex flex-col items-center gap-1 rounded-2xl py-1"
+                >
+                  <div className="flex h-7 w-12 items-center justify-center rounded-full">
                     <span
-                      className={`text-[10px] font-bold transition-colors duration-150 ${
-                        active ? 'text-[#0A0A0D]' : 'text-[#989DA8]'
+                      className={`flex items-center justify-center transition-colors duration-150 ${
+                        active ? 'text-white' : 'text-[#686D78]'
                       }`}
                     >
-                      {item.label}
-                    </span>
-                    {item.key === 'shop' && !user.isPro && (
-                      <CrownSimple
-                        className="absolute top-0.5 right-3 h-2.5 w-2.5 text-[#0066FF]"
-                        weight="fill"
+                      <Icon
+                        className="h-[19px] w-[19px]"
+                        weight={active ? 'fill' : 'duotone'}
                       />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-        )}
-      </div>
-    </MotionConfig>
+                    </span>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold transition-colors duration-150 ${
+                      active ? 'text-[#0A0A0D]' : 'text-[#989DA8]'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                  {item.key === 'shop' && !user.isPro && (
+                    <CrownSimple
+                      className="absolute top-0.5 right-3 h-2.5 w-2.5 text-[#0066FF]"
+                      weight="fill"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </div>
   );
 }

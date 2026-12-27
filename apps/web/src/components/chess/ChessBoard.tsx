@@ -418,16 +418,17 @@ export function ChessBoard({
                 )}
 
                 {piece && !isBeingDragged && (
-                  <motion.div
+                  <div
                     key={shouldSlide ? `${sq}-${lastMove?.from}-${fen}` : `${sq}-${piece.color}${piece.type}`}
-                    initial={
+                    style={
                       shouldSlide && slideDelta
-                        ? { x: `${slideDelta.dxPercent}%`, y: `${slideDelta.dyPercent}%` }
-                        : false
+                        ? ({
+                            '--slide-x': `${slideDelta.dxPercent}%`,
+                            '--slide-y': `${slideDelta.dyPercent}%`,
+                          } as React.CSSProperties)
+                        : undefined
                     }
-                    animate={{ x: 0, y: 0 }}
-                    transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                    className="relative z-10 h-[86%] w-[86%]"
+                    className={`relative z-10 h-[86%] w-[86%] ${shouldSlide ? 'gm-piece-slide' : ''}`}
                   >
                     <ChessPieceSVG
                       type={piece.type as PieceType}
@@ -435,7 +436,7 @@ export function ChessBoard({
                       skin={pieceSkin}
                       className="h-full w-full"
                     />
-                  </motion.div>
+                  </div>
                 )}
               </div>
             );

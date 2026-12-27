@@ -1,5 +1,4 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { CircleNotch } from '@phosphor-icons/react';
 
 export type TactileVariant = 'primary' | 'accent' | 'secondary' | 'light' | 'subtle' | 'danger';
@@ -11,7 +10,7 @@ interface TactileButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
   trailingIcon?: ReactNode;
   loading?: boolean;
-  /** Pass a changing key to blur-crossfade label/icon transitions cleanly */
+  /** Pass a changing key to animate label/icon swaps on the GPU compositor thread */
   contentKey?: string | number;
   fullWidth?: boolean;
   children: ReactNode;
@@ -57,51 +56,31 @@ export function TactileButton({
       } ${SIZE_CLASS[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >
-      {/* Top optical specular rim highlight inspired by 21st.dev Glow & Pill buttons */}
       <span
         aria-hidden="true"
         className="btn-tactile-rim pointer-events-none absolute inset-x-3 top-0 h-[1px]"
       />
-      {/* Subtle diagonal sheen sweep on press/hover */}
       <span
         aria-hidden="true"
         className="btn-tactile-sheen pointer-events-none absolute inset-0"
       />
 
-      {contentKey !== undefined ? (
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={contentKey}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-            className="relative z-10 inline-flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
-            ) : (
-              icon && <span className="inline-flex shrink-0 items-center">{icon}</span>
-            )}
-            <span className="truncate">{children}</span>
-            {trailingIcon && !loading && (
-              <span className="inline-flex shrink-0 items-center">{trailingIcon}</span>
-            )}
-          </motion.span>
-        </AnimatePresence>
-      ) : (
-        <span className="relative z-10 inline-flex items-center justify-center gap-2">
-          {loading ? (
-            <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
-          ) : (
-            icon && <span className="inline-flex shrink-0 items-center">{icon}</span>
-          )}
-          <span className="truncate">{children}</span>
-          {trailingIcon && !loading && (
-            <span className="inline-flex shrink-0 items-center">{trailingIcon}</span>
-          )}
-        </span>
-      )}
+      <span
+        key={contentKey}
+        className={`relative z-10 inline-flex items-center justify-center gap-2 ${
+          contentKey !== undefined ? 'gm-anim-up' : ''
+        }`}
+      >
+        {loading ? (
+          <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
+        ) : (
+          icon && <span className="inline-flex shrink-0 items-center">{icon}</span>
+        )}
+        <span className="truncate">{children}</span>
+        {trailingIcon && !loading && (
+          <span className="inline-flex shrink-0 items-center">{trailingIcon}</span>
+        )}
+      </span>
     </button>
   );
 }

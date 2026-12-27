@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import {
   ArrowClockwise,
   ArrowRight,
@@ -609,18 +608,13 @@ export function HomeScreen({
                         haptics.select();
                         setSelectedTc(tc.id);
                       }}
-                      className={`relative rounded-xl py-2.5 font-mono-tabular text-xs font-bold transition-colors duration-150 ${
-                        active ? 'text-white' : 'bg-[#F5F5F7] text-[#686D78]'
+                      className={`pressable rounded-xl py-2.5 font-mono-tabular text-xs font-bold transition-colors duration-150 ${
+                        active
+                          ? 'bg-[#0A0A0D] text-white shadow-[0_3px_10px_rgba(10,10,13,0.18)]'
+                          : 'bg-[#F5F5F7] text-[#686D78]'
                       }`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="sheet-tc-pill"
-                          transition={{ type: 'spring', bounce: 0.12, duration: 0.32 }}
-                          className="absolute inset-0 rounded-xl bg-[#0A0A0D] shadow-[0_3px_10px_rgba(10,10,13,0.18)]"
-                        />
-                      )}
-                      <span className="relative z-10">{tc.label}</span>
+                      {tc.label}
                     </button>
                   );
                 })}
@@ -650,22 +644,15 @@ export function HomeScreen({
                         setCustomStakeMode(false);
                         setSelectedStake(amount);
                       }}
-                      className={`relative flex items-center gap-1 rounded-xl px-3 py-2 font-mono-tabular text-xs font-bold transition-colors duration-150 ${
-                        active ? 'text-white' : 'bg-[#F5F5F7] text-[#686D78]'
+                      className={`pressable flex items-center gap-1 rounded-xl px-3 py-2 font-mono-tabular text-xs font-bold transition-colors duration-150 ${
+                        active
+                          ? amount === 0
+                            ? 'bg-[#0A0A0D] text-white shadow-[0_3px_10px_rgba(10,10,13,0.18)]'
+                            : 'bg-[#0066FF] text-white shadow-[0_3px_12px_rgba(0,102,255,0.28)]'
+                          : 'bg-[#F5F5F7] text-[#686D78]'
                       }`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="sheet-stake-pill"
-                          transition={{ type: 'spring', bounce: 0.12, duration: 0.32 }}
-                          className={`absolute inset-0 rounded-xl ${
-                            amount === 0
-                              ? 'bg-[#0A0A0D] shadow-[0_3px_10px_rgba(10,10,13,0.18)]'
-                              : 'bg-[#0066FF] shadow-[0_3px_12px_rgba(0,102,255,0.28)]'
-                          }`}
-                        />
-                      )}
-                      <span className="relative z-10 inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1">
                         {amount === 0 ? (
                           t(lang, 'free')
                         ) : (
@@ -691,18 +678,13 @@ export function HomeScreen({
                     setCustomStakeInput(String(parsed));
                     setSelectedStake(parsed);
                   }}
-                  className={`relative flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition-colors duration-150 ${
-                    customStakeMode ? 'text-white' : 'bg-[#F5F5F7] text-[#686D78]'
+                  className={`pressable flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition-colors duration-150 ${
+                    customStakeMode
+                      ? 'bg-[#0066FF] text-white shadow-[0_3px_12px_rgba(0,102,255,0.28)]'
+                      : 'bg-[#F5F5F7] text-[#686D78]'
                   }`}
                 >
-                  {customStakeMode && (
-                    <motion.span
-                      layoutId="sheet-stake-pill"
-                      transition={{ type: 'spring', bounce: 0.12, duration: 0.32 }}
-                      className="absolute inset-0 rounded-xl bg-[#0066FF] shadow-[0_3px_12px_rgba(0,102,255,0.28)]"
-                    />
-                  )}
-                  <span className="relative z-10">{lang === 'ru' ? 'Своя' : 'Custom'}</span>
+                  <span>{lang === 'ru' ? 'Своя' : 'Custom'}</span>
                 </button>
               </div>
 

@@ -1,5 +1,3 @@
-import { AnimatePresence, motion } from 'motion/react';
-
 interface ScoreKeeperProps {
   value: number | string;
   prefix?: string;
@@ -26,6 +24,9 @@ const COLOR_MAP = {
   white: 'text-white',
 };
 
+/**
+ * Tactile ScoreKeeper using pure CSS GPU @keyframes roll (zero Framer Motion AnimatePresence instances).
+ */
 export function ScoreKeeper({
   value,
   prefix = '',
@@ -63,18 +64,9 @@ export function ScoreKeeper({
                   className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-black/[0.06]"
                 />
               )}
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={char}
-                  initial={{ y: '65%', opacity: 0 }}
-                  animate={{ y: '0%', opacity: 1 }}
-                  exit={{ y: '-65%', opacity: 0 }}
-                  transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                  className="inline-block leading-none"
-                >
-                  {char}
-                </motion.span>
-              </AnimatePresence>
+              <span key={char} className="gm-digit-roll inline-block leading-none">
+                {char}
+              </span>
             </span>
           );
         })}

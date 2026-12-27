@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
 
 interface GlyphRevealTextProps {
   text: string;
@@ -11,8 +10,7 @@ interface GlyphRevealTextProps {
 const MOUND_CHARS = '.,:-=+*#%@';
 
 /**
- * Editorial blur-to-sharp text reveal paired with an authentic 21st.dev/@kedhareswer
- * monochrome Dynamic Island Glyph Mound visualizer when active.
+ * Lightweight GPU-composited text reveal paired with monochrome Dynamic Island Glyph Mound.
  */
 export function GlyphRevealText({
   text,
@@ -25,7 +23,7 @@ export function GlyphRevealText({
   useEffect(() => {
     if (!showMound || !active) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(() => setTick((v) => v + 1), 85);
+    const id = window.setInterval(() => setTick((v) => v + 1), 95);
     return () => clearInterval(id);
   }, [showMound, active]);
 
@@ -51,15 +49,9 @@ export function GlyphRevealText({
 
   return (
     <span className={`inline-block ${className}`}>
-      <motion.span
-        key={text}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        className="inline-block"
-      >
+      <span key={text} className="gm-anim-up inline-block">
         {text}
-      </motion.span>
+      </span>
       {showMound && active && (
         <pre
           aria-hidden="true"
