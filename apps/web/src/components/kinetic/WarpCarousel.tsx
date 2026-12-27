@@ -30,7 +30,6 @@ export interface WarpCarouselProps {
   style?: React.CSSProperties;
 }
 
-// Rich 4-layer editorial mesh gradients + matching ambient drop shadows (authentic 21st.dev richness)
 const CARD_VISUALS: Record<
   WarpCardDetail,
   { bg: string; shadow: string; glowColor: string }
@@ -43,8 +42,8 @@ const CARD_VISUALS: Record<
       'linear-gradient(155deg, #020A1E 0%, #03193E 48%, #07399A 100%)',
     ].join(', '),
     shadow:
-      '0 22px 42px -12px rgba(0, 102, 255, 0.42), 0 8px 18px -6px rgba(2, 16, 48, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.34)',
-    glowColor: 'rgba(0, 102, 255, 0.28)',
+      '0 18px 34px -10px rgba(0, 102, 255, 0.40), 0 6px 14px -4px rgba(2, 16, 48, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34)',
+    glowColor: 'rgba(0, 102, 255, 0.26)',
   },
   cross: {
     bg: [
@@ -54,8 +53,8 @@ const CARD_VISUALS: Record<
       'linear-gradient(155deg, #1E0E36 0%, #3E1C6E 50%, #6D28D9 100%)',
     ].join(', '),
     shadow:
-      '0 22px 42px -12px rgba(124, 58, 237, 0.42), 0 8px 18px -6px rgba(30, 14, 54, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
-    glowColor: 'rgba(124, 58, 237, 0.28)',
+      '0 18px 34px -10px rgba(124, 58, 237, 0.40), 0 6px 14px -4px rgba(30, 14, 54, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
+    glowColor: 'rgba(124, 58, 237, 0.26)',
   },
   ring: {
     bg: [
@@ -65,8 +64,8 @@ const CARD_VISUALS: Record<
       'linear-gradient(155deg, #274010 0%, #4E6B1E 48%, #B86B21 100%)',
     ].join(', '),
     shadow:
-      '0 22px 42px -12px rgba(217, 119, 6, 0.40), 0 8px 18px -6px rgba(32, 48, 14, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.30)',
-    glowColor: 'rgba(217, 119, 6, 0.26)',
+      '0 18px 34px -10px rgba(217, 119, 6, 0.38), 0 6px 14px -4px rgba(32, 48, 14, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.30)',
+    glowColor: 'rgba(217, 119, 6, 0.24)',
   },
   wave: {
     bg: [
@@ -76,19 +75,19 @@ const CARD_VISUALS: Record<
       'linear-gradient(155deg, #2B0212 0%, #5C0526 52%, #A60F46 100%)',
     ].join(', '),
     shadow:
-      '0 22px 42px -12px rgba(225, 29, 72, 0.42), 0 8px 18px -6px rgba(43, 2, 18, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.30)',
-    glowColor: 'rgba(225, 29, 72, 0.28)',
+      '0 18px 34px -10px rgba(225, 29, 72, 0.40), 0 6px 14px -4px rgba(43, 2, 18, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.30)',
+    glowColor: 'rgba(225, 29, 72, 0.26)',
   },
   none: {
     bg: 'linear-gradient(155deg, #0F172A 0%, #1D4ED8 100%)',
     shadow:
-      '0 20px 38px -10px rgba(29, 78, 216, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+      '0 18px 32px -10px rgba(29, 78, 216, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
     glowColor: 'rgba(29, 78, 216, 0.24)',
   },
 };
 
-const RING_TICKS = Array.from({ length: 84 }, (_, i) => {
-  const a = (i / 84) * Math.PI * 2 - Math.PI / 2;
+const RING_TICKS = Array.from({ length: 72 }, (_, i) => {
+  const a = (i / 72) * Math.PI * 2 - Math.PI / 2;
   const seed = Math.abs(Math.sin(i * 12.9898) * Math.sin(i * 4.1414 + 1.3));
   const top = 0.5 + 0.5 * Math.cos(a + Math.PI / 2);
   const len = 4.5 + 5.5 * seed + 2.5 * top;
@@ -103,14 +102,12 @@ const RING_TICKS = Array.from({ length: 84 }, (_, i) => {
   };
 });
 
-const WAVE_BARS = Array.from({ length: 39 }, (_, i) => {
-  const dist = Math.abs(i - 19) / 19;
+const WAVE_BARS = Array.from({ length: 35 }, (_, i) => {
+  const dist = Math.abs(i - 17) / 17;
   const r = Math.abs(Math.sin(i * 1.55 + 0.5) * Math.cos(i * 0.48));
   const h = Math.round(4 + (1 - dist * 0.55) * (6 + r * 14));
-  return { h, isCenter: i === 19 };
+  return { h, isCenter: i === 17 };
 });
-
-const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 function CardDetailOverlay({ card }: { card: WarpCard }) {
   const detail = card.detail || 'none';
@@ -129,7 +126,7 @@ function CardDetailOverlay({ card }: { card: WarpCard }) {
           />
           <span
             className="absolute top-1/2 left-[58%] h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
-            style={{ boxShadow: `0 0 12px 2px ${accent}` }}
+            style={{ boxShadow: `0 0 10px 1px ${accent}` }}
           />
         </div>
         {(leftLabel || rightLabel) && (
@@ -201,7 +198,6 @@ function CardDetailOverlay({ card }: { card: WarpCard }) {
               width: bar.isCenter ? 2.2 : 1.3,
               height: bar.isCenter ? 22 : bar.h,
               backgroundColor: bar.isCenter ? accent : 'rgba(255,255,255,0.38)',
-              boxShadow: bar.isCenter ? `0 0 8px ${accent}` : undefined,
             }}
           />
         ))}
@@ -212,10 +208,14 @@ function CardDetailOverlay({ card }: { card: WarpCard }) {
   return null;
 }
 
+const CARD_WIDTH = 240;
+const CARD_GAP = 14;
+const CARD_STEP = CARD_WIDTH + CARD_GAP;
+
 /**
- * Pure 2D GPU-composited 120fps Retina Carousel.
- * Avoids WebGL2 shaders AND CSS 3D rotateY (which triggers Skia software-masking on Android WebView),
- * delivering deep editorial mesh gradients, colored shadows, and razor-sharp Retina text at locked 60/120fps.
+ * Native OS-composited scroll-snap Carousel (zero JS animation frames during swipe).
+ * Swipes run 100% natively in Android/iOS Chromium compositor thread at locked 60/120fps
+ * while preserving full 4-layer mesh gradients, colored shadows, and 3x Retina typography.
  */
 export function WarpCarousel({
   cards,
@@ -227,266 +227,121 @@ export function WarpCarousel({
   className = '',
   style,
 }: WarpCarouselProps) {
-  const wrapRef = React.useRef<HTMLDivElement>(null);
-  const cardRefs = React.useRef<(HTMLDivElement | null)[]>([]);
-
-  const N = cards.length;
+  const scrollerRef = React.useRef<HTMLDivElement>(null);
   const controlled = index !== undefined;
   const [inner, setInner] = React.useState(defaultIndex);
   const current = controlled ? (index as number) : inner;
 
-  const live = React.useRef({
-    P: current,
-    target: current,
-    v: 0,
-    mode: 'rest' as 'rest' | 'drag' | 'spring',
-    dragStartX: 0,
-    dragStartY: 0,
-    dragStartP: current,
-    axisLocked: null as 'x' | 'y' | null,
-    moved: false,
-    lastT: 0,
-    raf: 0,
-  });
+  const lastReportedRef = React.useRef(current);
+  const scrollRafRef = React.useRef(0);
+  const programmaticRef = React.useRef(false);
 
-  const propsRef = React.useRef({ onIndexChange, onCenterClick, controlled, N });
-  propsRef.current = { onIndexChange, onCenterClick, controlled, N };
-  const lastIndex = React.useRef(current);
-
-  const applyTransforms = React.useCallback((P: number) => {
-    const count = propsRef.current.N;
-    if (!count) return;
-    const width = wrapRef.current?.clientWidth || 390;
-    const stepX = Math.min(256, Math.max(222, width * 0.65));
-
-    for (let i = 0; i < count; i++) {
-      const el = cardRefs.current[i];
-      if (!el) continue;
-
-      let q = mod(i - P + count / 2, count) - count / 2;
-      if (count === 4 && Math.abs(q) > 1.98) {
-        q = q > 0 ? 2 : -2;
-      }
-
-      const absQ = Math.abs(q);
-      const tx = q * stepX;
-      // Subtle vertical arc + scale gives tactile depth with pure 2D GPU compositing (no Skia 3D readback!)
-      const ty = Math.min(14, absQ * absQ * 8);
-      const scale = Math.max(0.82, 1 - absQ * 0.12);
-      const opacity = absQ > 1.55 ? 0 : Math.max(0, 1 - absQ * 0.24);
-      const zIndex = Math.round(20 - absQ * 10);
-
-      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-      el.style.opacity = opacity.toFixed(3);
-      el.style.zIndex = String(zIndex);
-      el.style.visibility = opacity < 0.02 ? 'hidden' : 'visible';
-    }
-  }, []);
-
-  const startLoop = React.useCallback(() => {
-    const L = live.current;
-    if (L.raf) return;
-
-    const tick = (ms: number) => {
-      L.raf = 0;
-      const now = ms / 1000;
-
-      if (L.mode === 'spring') {
-        const dt = Math.min(0.032, Math.max(0.001, now - L.lastT));
-        L.lastT = now;
-        const acc = -200 * (L.P - L.target) - 26 * L.v;
-        L.v += acc * dt;
-        L.P += L.v * dt;
-
-        if (Math.abs(L.P - L.target) < 0.0015 && Math.abs(L.v) < 0.01) {
-          L.P = L.target;
-          L.v = 0;
-          L.mode = 'rest';
-        }
-      }
-
-      applyTransforms(L.P);
-
-      if (L.mode !== 'rest') {
-        L.raf = requestAnimationFrame(tick);
-      }
-    };
-
-    L.lastT = performance.now() / 1000;
-    L.raf = requestAnimationFrame(tick);
-  }, [applyTransforms]);
-
-  const requestIndex = React.useCallback((next: number) => {
-    const p = propsRef.current;
-    const wrapped = mod(next, p.N);
-    if (p.onIndexChange) p.onIndexChange(wrapped);
-    if (!p.controlled) setInner(wrapped);
+  const scrollToIndex = React.useCallback((idx: number, smooth = true) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    programmaticRef.current = true;
+    el.scrollTo({
+      left: idx * CARD_STEP,
+      behavior: smooth ? 'smooth' : 'auto',
+    });
+    window.setTimeout(() => {
+      programmaticRef.current = false;
+    }, 360);
   }, []);
 
   React.useEffect(() => {
-    const L = live.current;
-    const prev = lastIndex.current;
-    lastIndex.current = current;
-    if (prev === current) {
-      applyTransforms(L.P);
-      return;
+    if (lastReportedRef.current !== current) {
+      lastReportedRef.current = current;
+      scrollToIndex(current, true);
     }
-    let delta = current - prev;
-    if (Math.abs(delta) > N / 2) {
-      delta -= Math.sign(delta) * N;
-    }
-    if (L.mode !== 'spring') {
-      L.target = Math.round(L.P) + delta;
-      L.mode = 'spring';
-      startLoop();
-    }
-  }, [current, N, applyTransforms, startLoop]);
+  }, [current, scrollToIndex]);
 
   React.useEffect(() => {
-    applyTransforms(live.current.P);
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    const ro = new ResizeObserver(() => applyTransforms(live.current.P));
-    ro.observe(wrap);
+    scrollToIndex(current, false);
     return () => {
-      ro.disconnect();
-      if (live.current.raf) cancelAnimationFrame(live.current.raf);
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
     };
-  }, [applyTransforms]);
+  }, []);
 
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button > 0) return;
-    const L = live.current;
-    L.mode = 'drag';
-    L.dragStartX = e.clientX;
-    L.dragStartY = e.clientY;
-    L.dragStartP = L.P;
-    L.axisLocked = null;
-    L.v = 0;
-    L.moved = false;
-    L.lastT = performance.now() / 1000;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    startLoop();
-  };
-
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const L = live.current;
-    if (L.mode !== 'drag') return;
-
-    const dx = e.clientX - L.dragStartX;
-    const dy = e.clientY - L.dragStartY;
-
-    if (!L.axisLocked && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
-      L.axisLocked = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-    }
-    if (L.axisLocked === 'y') return;
-
-    if (Math.abs(dx) > 6) L.moved = true;
-
-    const width = wrapRef.current?.clientWidth || 390;
-    const stepX = Math.min(256, Math.max(222, width * 0.65));
-    const now = performance.now() / 1000;
-    const nextP = L.dragStartP - dx / stepX;
-    const dt = Math.max(0.004, now - L.lastT);
-    L.v = 0.55 * L.v + 0.45 * ((nextP - L.P) / dt);
-    L.P = nextP;
-    L.lastT = now;
-  };
-
-  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const L = live.current;
-    if (L.mode !== 'drag') return;
-    const now = performance.now() / 1000;
-
-    if (!L.moved) {
-      L.mode = 'rest';
-      const rect = wrapRef.current?.getBoundingClientRect();
-      if (rect) {
-        const relX = e.clientX - rect.left - rect.width / 2;
-        if (relX > 118) {
-          L.target = Math.round(L.P) + 1;
-          L.mode = 'spring';
-          startLoop();
-          requestIndex(lastIndex.current + 1);
-          return;
-        }
-        if (relX < -118) {
-          L.target = Math.round(L.P) - 1;
-          L.mode = 'spring';
-          startLoop();
-          requestIndex(lastIndex.current - 1);
-          return;
-        }
+  const handleScroll = () => {
+    if (programmaticRef.current || scrollRafRef.current) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = 0;
+      const el = scrollerRef.current;
+      if (!el) return;
+      const next = Math.max(0, Math.min(cards.length - 1, Math.round(el.scrollLeft / CARD_STEP)));
+      if (next !== lastReportedRef.current) {
+        lastReportedRef.current = next;
+        if (!controlled) setInner(next);
+        onIndexChange?.(next);
       }
-      propsRef.current.onCenterClick?.(mod(lastIndex.current, N));
-      return;
-    }
-
-    if (now - L.lastT > 0.08) L.v = 0;
-    const target = Math.round(L.P + Math.max(-0.6, Math.min(0.6, L.v * 0.14)));
-    const delta = target - Math.round(L.dragStartP);
-    L.target = target;
-    L.mode = 'spring';
-    L.lastT = now;
-    startLoop();
-
-    if (delta !== 0) {
-      const nextIdx = mod(lastIndex.current + delta, N);
-      lastIndex.current = nextIdx;
-      const p = propsRef.current;
-      if (p.onIndexChange) p.onIndexChange(nextIdx);
-      if (!p.controlled) setInner(nextIdx);
-    }
+    });
   };
 
   return (
     <div className={`relative ${className}`}>
       <div
-        ref={wrapRef}
+        ref={scrollerRef}
         role="region"
         aria-roledescription="carousel"
         aria-label="Game modes"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onScroll={handleScroll}
         style={{
           background,
-          touchAction: 'pan-y',
+          scrollSnapType: 'x mandatory',
+          WebkitOverflowScrolling: 'touch',
+          paddingLeft: `calc(50% - ${CARD_WIDTH / 2}px)`,
+          paddingRight: `calc(50% - ${CARD_WIDTH / 2}px)`,
           ...style,
         }}
-        className="relative flex h-[332px] w-full cursor-grab items-center justify-center overflow-hidden select-none active:cursor-grabbing"
+        className="no-scrollbar flex w-full items-center gap-[14px] overflow-x-auto pt-3 pb-7 select-none"
       >
         {cards.map((card, i) => {
           const [n0, n1] = card.numeral || ['#FFFFFF', '#FFFFFF'];
           const visual = CARD_VISUALS[card.detail || 'none'];
+          const isActive = i === current;
+
           return (
-            <div
+            <button
               key={i}
-              ref={(el) => {
-                cardRefs.current[i] = el;
+              type="button"
+              onClick={() => {
+                if (isActive) {
+                  onCenterClick?.(i);
+                } else {
+                  lastReportedRef.current = i;
+                  if (!controlled) setInner(i);
+                  onIndexChange?.(i);
+                  scrollToIndex(i, true);
+                }
               }}
               style={{
+                width: CARD_WIDTH,
+                scrollSnapAlign: 'center',
+                scrollSnapStop: 'always',
                 background: visual.bg,
                 boxShadow: visual.shadow,
-                contain: 'layout style paint',
+                transform: isActive ? 'scale(1)' : 'scale(0.92)',
+                opacity: isActive ? 1 : 0.78,
+                transition:
+                  'transform 240ms cubic-bezier(0.23, 1, 0.32, 1), opacity 240ms ease',
               }}
-              className="absolute flex h-[286px] w-[232px] flex-col justify-between overflow-hidden rounded-[24px] p-5 text-white ring-1 ring-white/20"
+              className="relative flex h-[288px] shrink-0 flex-col justify-between overflow-hidden rounded-[24px] p-5 text-left text-white ring-1 ring-white/20"
             >
               {/* Soft specular top edge highlight */}
-              <div
+              <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent"
               />
 
-              {/* Background geometry (crosshair / 84-tick ring) */}
+              {/* Background geometry (crosshair / 72-tick ring) */}
               {(card.detail === 'cross' || card.detail === 'ring') && (
                 <CardDetailOverlay card={card} />
               )}
 
               {/* Top Editorial Title */}
               <div className="relative z-10">
-                <p className="whitespace-pre-line text-[16.5px] leading-[1.22] font-semibold tracking-[-0.015em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.22)]">
+                <p className="whitespace-pre-line text-[16.5px] leading-[1.22] font-semibold tracking-[-0.015em] text-white">
                   {card.title}
                 </p>
               </div>
@@ -496,7 +351,6 @@ export function WarpCarousel({
                 <span
                   style={{
                     backgroundImage: `linear-gradient(90deg, ${n0}, ${n1})`,
-                    textShadow: `0 6px 24px ${visual.glowColor}`,
                   }}
                   className="bg-clip-text font-display text-[58px] leading-none font-bold tracking-[-0.04em] text-transparent"
                 >
@@ -510,26 +364,31 @@ export function WarpCarousel({
               {/* Bottom Footer */}
               <div className="relative z-10">
                 {card.footer && (
-                  <p className="truncate text-[13px] font-medium text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.22)]">
+                  <p className="truncate text-[13px] font-medium text-white/90">
                     {card.footer}
                   </p>
                 )}
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
 
       {/* Crisp Apple light pagination pills */}
-      <div className="mt-0.5 flex items-center justify-center gap-1.5">
+      <div className="-mt-2 flex items-center justify-center gap-1.5">
         {cards.map((_, idx) => {
-          const active = mod(current, N) === idx;
+          const active = current === idx;
           return (
             <button
               key={idx}
               type="button"
               aria-label={`Slide ${idx + 1}`}
-              onClick={() => requestIndex(idx)}
+              onClick={() => {
+                lastReportedRef.current = idx;
+                if (!controlled) setInner(idx);
+                onIndexChange?.(idx);
+                scrollToIndex(idx, true);
+              }}
               className="h-1.5 rounded-full transition-[width,background-color] duration-200"
               style={{
                 width: active ? 22 : 6,
