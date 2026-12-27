@@ -113,12 +113,11 @@ a,
   box-shadow: 0 2px 8px rgba(10, 10, 13, 0.04);
 }
 
-/* Native iOS Translucent Floating Tab Bar */
+/* Native iOS Translucent Floating Tab Bar (no full-viewport backdrop-blur for 60fps in TG WebView) */
 .floating-nav {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(255, 255, 255, 0.96);
   border-top: 1px solid rgba(10, 10, 13, 0.08);
+  box-shadow: 0 -4px 16px rgba(10, 10, 13, 0.04);
 }
 
 /* Instant tactile press feedback */
@@ -137,11 +136,9 @@ a,
 /* 21st.dev-inspired Tactile 3D & Glossy Pill Buttons (#34577, #40112, #42976, #34570) */
 .btn-tactile {
   transition:
-    transform 130ms var(--ease-out),
-    box-shadow 130ms var(--ease-out),
-    filter 150ms ease,
-    opacity 150ms ease;
-  will-change: transform;
+    transform 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
+    opacity 140ms ease;
 }
 
 .btn-tactile-primary {

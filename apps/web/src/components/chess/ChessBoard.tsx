@@ -503,7 +503,7 @@ export function ChessBoard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, pointerEvents: 'none' }}
             transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-            className="absolute inset-0 z-40 flex items-center justify-center rounded-2xl bg-black/55 backdrop-blur-[4px]"
+            className="absolute inset-0 z-40 flex items-center justify-center rounded-2xl bg-black/55"
             onClick={() => setPendingPromotion(null)}
           >
             <motion.div

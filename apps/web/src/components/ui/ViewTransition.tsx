@@ -22,7 +22,7 @@ export function ViewTransition({
   direction = 0,
   children,
   className = '',
-  distance = 14,
+  distance = 10,
 }: ViewTransitionProps) {
   return (
     <motion.div
@@ -30,15 +30,13 @@ export function ViewTransition({
       initial={{
         opacity: 0,
         x: direction === 0 ? 0 : direction > 0 ? distance : -distance,
-        y: direction === 0 ? 6 : 0,
       }}
       animate={{
         opacity: 1,
         x: 0,
-        y: 0,
       }}
       transition={{
-        duration: 0.21,
+        duration: 0.16,
         ease: EASE_OUT,
       }}
       className={`w-full ${className}`}

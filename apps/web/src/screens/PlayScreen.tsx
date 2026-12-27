@@ -994,7 +994,7 @@ export function PlayScreen({
                 exit={{ opacity: 0, pointerEvents: 'none' }}
                 transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                 onClick={() => setCardPreviewUrl(null)}
-                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4"
               >
                 <motion.div
                   role="dialog"

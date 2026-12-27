@@ -23,13 +23,13 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
           exit={{ opacity: 0, pointerEvents: 'none' }}
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/42 backdrop-blur-[5px]"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/44"
         >
           <motion.div
-            initial={{ y: '100%', scale: 0.985 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: '100%', scale: 0.99 }}
-            transition={{ type: 'spring', bounce: 0, duration: 0.36 }}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             drag="y"
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.06, bottom: 0.45 }}

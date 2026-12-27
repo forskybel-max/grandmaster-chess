@@ -72,10 +72,10 @@ export function TactileButton({
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={contentKey}
-            initial={{ opacity: 0, y: 5, filter: 'blur(2px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -5, filter: 'blur(2px)' }}
-            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
             className="relative z-10 inline-flex items-center justify-center gap-2"
           >
             {loading ? (

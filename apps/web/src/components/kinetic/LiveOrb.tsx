@@ -74,23 +74,48 @@ export function LiveOrb({ mood = 'idle', size = 48, className = '' }: LiveOrbPro
       return;
     }
 
-    const onPointerMove = (e: PointerEvent) => {
+    // Only track cursor on fine-pointer (desktop) devices; avoid forced reflow on mobile touch WebViews
+    if (!window.matchMedia?.('(pointer: fine)').matches) return;
+
+    let cachedCenter: { cx: number; cy: number } | null = null;
+    const refreshCenter = () => {
       const el = orbRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const dist = Math.hypot(dx, dy) || 1;
-      const maxOffset = size * 0.14;
-      const factor = Math.min(1, dist / 180);
-      rawX.set((dx / dist) * maxOffset * factor);
-      rawY.set((dy / dist) * maxOffset * factor);
+      cachedCenter = { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2 };
+    };
+    refreshCenter();
+
+    let rafId = 0;
+    let lastX = 0;
+    let lastY = 0;
+    const onPointerMove = (e: PointerEvent) => {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (!cachedCenter) refreshCenter();
+        if (!cachedCenter) return;
+        const dx = lastX - cachedCenter.cx;
+        const dy = lastY - cachedCenter.cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const maxOffset = size * 0.14;
+        const factor = Math.min(1, dist / 180);
+        rawX.set((dx / dist) * maxOffset * factor);
+        rawY.set((dy / dist) * maxOffset * factor);
+      });
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onPointerMove);
+    window.addEventListener('resize', refreshCenter, { passive: true });
+    window.addEventListener('scroll', refreshCenter, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('resize', refreshCenter);
+      window.removeEventListener('scroll', refreshCenter);
+    };
   }, [mood, size, rawX, rawY]);
 
   useEffect(() => {

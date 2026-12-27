@@ -66,10 +66,10 @@ export function ScoreKeeper({
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={char}
-                  initial={{ y: '70%', opacity: 0, filter: 'blur(2px)' }}
-                  animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
-                  exit={{ y: '-70%', opacity: 0, filter: 'blur(2px)' }}
-                  transition={{ type: 'spring', bounce: 0, duration: 0.28 }}
+                  initial={{ y: '65%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  exit={{ y: '-65%', opacity: 0 }}
+                  transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                   className="inline-block leading-none"
                 >
                   {char}
