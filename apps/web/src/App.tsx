@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { Toaster, toast } from 'sonner';
 import {
   CrownSimple,
@@ -320,70 +320,65 @@ export function App() {
           )}
         </main>
 
-        <AnimatePresence>
-          {!inOverlayScreen && (
-            <motion.nav
-              initial={{ y: 24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 24, opacity: 0, pointerEvents: 'none' }}
-              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-              className="floating-nav fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom,0px)]"
-            >
-              <div className="mx-auto flex max-w-[460px] items-center justify-around px-2 py-2">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const active = tab === item.key;
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => {
-                        haptics.select();
-                        selectTab(item.key);
-                      }}
-                      className="pressable relative flex min-w-[58px] flex-col items-center gap-1 rounded-2xl px-2 py-1"
-                    >
-                      <div className="relative flex h-7 w-12 items-center justify-center rounded-full">
-                        {active && (
-                          <motion.span
-                            layoutId="bottom-nav-pill"
-                            transition={{ type: 'spring', bounce: 0.16, duration: 0.36 }}
-                            className="absolute inset-0 rounded-full bg-[#0A0A0D] shadow-[0_4px_14px_rgba(10,10,13,0.22)]"
-                          />
-                        )}
-                        <motion.span
-                          animate={{ scale: active ? 1.04 : 1 }}
-                          transition={{ type: 'spring', bounce: 0.2, duration: 0.3 }}
-                          className={`relative z-10 flex items-center justify-center transition-colors duration-150 ${
-                            active ? 'text-white' : 'text-[#686D78]'
-                          }`}
-                        >
-                          <Icon
-                            className="h-[19px] w-[19px]"
-                            weight={active ? 'fill' : 'duotone'}
-                          />
-                        </motion.span>
-                      </div>
+        {!inOverlayScreen && (
+          <nav className="floating-nav fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom,0px)]">
+            <div className="relative mx-auto grid max-w-[460px] grid-cols-5 px-2 py-2">
+              {/* Hardware-composited sliding obsidian pill — zero FLIP reflows */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 left-2 flex justify-center transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                style={{
+                  width: 'calc((100% - 16px) / 5)',
+                  transform: `translate3d(${TAB_ORDER.indexOf(tab) * 100}%, 0, 0)`,
+                }}
+              >
+                <div className="h-7 w-12 rounded-full bg-[#0A0A0D] shadow-[0_3px_10px_rgba(10,10,13,0.20)]" />
+              </div>
+
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      haptics.select();
+                      selectTab(item.key);
+                    }}
+                    className="pressable relative z-10 flex flex-col items-center gap-1 rounded-2xl py-1"
+                  >
+                    <div className="flex h-7 w-12 items-center justify-center rounded-full">
                       <span
-                        className={`text-[10px] font-bold transition-colors duration-150 ${
-                          active ? 'text-[#0A0A0D]' : 'text-[#989DA8]'
+                        className={`flex items-center justify-center transition-colors duration-150 ${
+                          active ? 'text-white' : 'text-[#686D78]'
                         }`}
                       >
-                        {item.label}
-                      </span>
-                      {item.key === 'shop' && !user.isPro && (
-                        <CrownSimple
-                          className="absolute top-0.5 right-2 h-2.5 w-2.5 text-[#0066FF]"
-                          weight="fill"
+                        <Icon
+                          className="h-[19px] w-[19px]"
+                          weight={active ? 'fill' : 'duotone'}
                         />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.nav>
-          )}
-        </AnimatePresence>
+                      </span>
+                    </div>
+                    <span
+                      className={`text-[10px] font-bold transition-colors duration-150 ${
+                        active ? 'text-[#0A0A0D]' : 'text-[#989DA8]'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                    {item.key === 'shop' && !user.isPro && (
+                      <CrownSimple
+                        className="absolute top-0.5 right-3 h-2.5 w-2.5 text-[#0066FF]"
+                        weight="fill"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </div>
     </MotionConfig>
   );
