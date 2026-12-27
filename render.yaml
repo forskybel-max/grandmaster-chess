@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: grandmaster-chess
+    runtime: docker
+    dockerfilePath: ./apps/server/Dockerfile
+    dockerContext: .
+    region: frankfurt
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 3001
+      - key: ALLOW_DEV_AUTH
+        value: "false"
+      - key: DATABASE_URL
+        value: "file:/tmp/grandmaster.db"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        value: "grandmaster_chess_bot"
+      - key: TELEGRAM_WEBAPP_URL
+        sync: false

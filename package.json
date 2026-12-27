@@ -1,0 +1,23 @@
+{
+  "name": "grandmaster-chess",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GRANDMASTER — Premium Telegram Mini App for Chess with Friends, Crystal Stakes & Live Orb Analysis",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n SERVER,WEB -c cyan,magenta \"npm run dev --workspace=@grandmaster/server\" \"npm run dev --workspace=@grandmaster/web\"",
+    "dev:server": "npm run dev --workspace=@grandmaster/server",
+    "dev:web": "npm run dev --workspace=@grandmaster/web",
+    "build": "npm run build --workspace=@grandmaster/shared && npm run build --workspace=@grandmaster/server && npm run build --workspace=@grandmaster/web",
+    "db:push": "npm run db:push --workspace=@grandmaster/server",
+    "db:generate": "npm run db:generate --workspace=@grandmaster/server",
+    "typecheck": "npm run typecheck --workspace=@grandmaster/shared && npm run typecheck --workspace=@grandmaster/server && npm run typecheck --workspace=@grandmaster/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}

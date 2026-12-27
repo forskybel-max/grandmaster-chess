@@ -1,0 +1,338 @@
+@import "tailwindcss";
+
+:root {
+  --surface-ground: #F5F5F7;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #ECEEF2;
+  --surface-ink: #0A0A0D;
+
+  --hairline: rgba(10, 10, 13, 0.08);
+  --hairline-strong: rgba(10, 10, 13, 0.14);
+
+  --ink-primary: #0A0A0D;
+  --ink-secondary: #686D78;
+  --ink-muted: #989DA8;
+
+  --accent-blue: #0066FF;
+  --accent-blue-soft: rgba(0, 102, 255, 0.09);
+  --accent-emerald: #10B981;
+  --accent-coral: #F43F5E;
+  --accent-amber: #D97706;
+
+  /* Apple Fluid & Emil Kowalski curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+  background-color: var(--surface-ground);
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-ground);
+  color: var(--ink-primary);
+  font-family: 'Onest', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+/* Native mobile 16px floor prevents iOS zoom on focus */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.font-display {
+  font-family: 'Unbounded', 'Onest', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Apple Light Tactile Surfaces */
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline);
+  box-shadow:
+    0 1px 2px rgba(10, 10, 13, 0.03),
+    0 8px 24px rgba(10, 10, 13, 0.04);
+}
+
+.surface-elevated {
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline-strong);
+  box-shadow:
+    0 4px 12px rgba(10, 10, 13, 0.06),
+    0 20px 44px rgba(10, 10, 13, 0.09);
+}
+
+.surface-pill {
+  background-color: var(--surface-card);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 2px 8px rgba(10, 10, 13, 0.04);
+}
+
+/* Native iOS Translucent Floating Tab Bar */
+.floating-nav {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid rgba(10, 10, 13, 0.08);
+}
+
+/* Instant tactile press feedback */
+.pressable {
+  transition:
+    transform 130ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    opacity 150ms ease;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* 21st.dev-inspired Tactile 3D & Glossy Pill Buttons (#34577, #40112, #42976, #34570) */
+.btn-tactile {
+  transition:
+    transform 130ms var(--ease-out),
+    box-shadow 130ms var(--ease-out),
+    filter 150ms ease,
+    opacity 150ms ease;
+  will-change: transform;
+}
+
+.btn-tactile-primary {
+  background: linear-gradient(180deg, #22232B 0%, #0D0E12 52%, #070709 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 3px 0 #000000,
+    0 10px 24px -4px rgba(10, 10, 13, 0.28);
+}
+
+.btn-tactile-primary .btn-tactile-rim {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.52), transparent);
+}
+
+.btn-tactile-primary:active {
+  transform: translateY(2px) scale(0.985);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 0 #000000,
+    0 4px 10px -2px rgba(10, 10, 13, 0.24);
+}
+
+.btn-tactile-accent {
+  background: linear-gradient(180deg, #2D87FF 0%, #0066FF 54%, #0052D6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 42, 128, 0.35),
+    0 3px 0 #0041B3,
+    0 12px 26px -5px rgba(0, 102, 255, 0.36);
+}
+
+.btn-tactile-accent .btn-tactile-rim {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+}
+
+.btn-tactile-accent:active {
+  transform: translateY(2px) scale(0.985);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 0 #0041B3,
+    0 5px 12px -2px rgba(0, 102, 255, 0.32);
+}
+
+.btn-tactile-secondary {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 100%);
+  border: 1px solid rgba(10, 10, 13, 0.10);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 2.5px 0 rgba(10, 10, 13, 0.10),
+    0 6px 16px -4px rgba(10, 10, 13, 0.08);
+}
+
+.btn-tactile-secondary .btn-tactile-rim {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+}
+
+.btn-tactile-secondary:active {
+  transform: translateY(1.5px) scale(0.985);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 1px 0 rgba(10, 10, 13, 0.09),
+    0 2px 6px -2px rgba(10, 10, 13, 0.07);
+}
+
+.btn-tactile-light {
+  background: linear-gradient(180deg, #FFFFFF 0%, #EFF1F6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 3px 0 rgba(255, 255, 255, 0.34),
+    0 12px 28px -4px rgba(0, 0, 0, 0.34);
+}
+
+.btn-tactile-light .btn-tactile-rim {
+  background: linear-gradient(90deg, transparent, #FFFFFF, transparent);
+}
+
+.btn-tactile-light:active {
+  transform: translateY(2px) scale(0.985);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 1px 0 rgba(255, 255, 255, 0.25),
+    0 5px 14px -2px rgba(0, 0, 0, 0.28);
+}
+
+.btn-tactile-subtle {
+  background: linear-gradient(180deg, rgba(0, 102, 255, 0.12) 0%, rgba(0, 102, 255, 0.08) 100%);
+  border: 1px solid rgba(0, 102, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 2px 0 rgba(0, 102, 255, 0.14);
+}
+
+.btn-tactile-subtle:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 1px 0 rgba(0, 102, 255, 0.14);
+}
+
+.btn-tactile-danger {
+  background: linear-gradient(180deg, #FFF5F6 0%, #FFE8EC 100%);
+  border: 1px solid rgba(225, 29, 72, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 rgba(225, 29, 72, 0.14);
+}
+
+.btn-tactile-danger:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn-tactile-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-surface:hover {
+    border-color: var(--hairline-strong);
+  }
+  .btn-tactile:hover .btn-tactile-sheen {
+    transform: translateX(120%);
+  }
+  .btn-tactile-primary:hover {
+    filter: brightness(1.08);
+  }
+  .btn-tactile-accent:hover {
+    filter: brightness(1.06);
+  }
+  .btn-tactile-secondary:hover {
+    border-color: rgba(10, 10, 13, 0.18);
+  }
+}
+
+/* Emil Kowalski Hold-to-Confirm clip-path fill */
+.hold-confirm-overlay {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 180ms var(--ease-out);
+}
+.hold-confirm-trigger:active .hold-confirm-overlay,
+.hold-confirm-trigger[data-holding="true"] .hold-confirm-overlay {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1100ms linear;
+}
+
+/* Avatar frame skins */
+.frame-none {
+  box-shadow: 0 0 0 1px rgba(10, 10, 13, 0.12);
+}
+.frame-crystal {
+  box-shadow: 0 0 0 2px #0066FF, 0 4px 12px rgba(0, 102, 255, 0.24);
+}
+.frame-grandmaster {
+  box-shadow: 0 0 0 2px #0A0A0D, 0 4px 14px rgba(10, 10, 13, 0.28);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 13, 0.14);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

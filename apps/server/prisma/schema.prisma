@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Local dev uses SQLite for zero-config startup.
+// For production Supabase/PostgreSQL, change provider to "postgresql" and set DATABASE_URL.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id @default(cuid())
+  telegramId        String    @unique
+  username          String?
+  firstName         String
+  lastName          String?
+  avatarUrl         String?
+  language          String    @default("ru")
+  crystals          Int       @default(0)
+  isPro             Boolean   @default(false)
+  proExpiresAt      DateTime?
+  eloBullet         Int       @default(1200)
+  eloBlitz          Int       @default(1200)
+  eloRapid          Int       @default(1200)
+  eloDaily          Int       @default(1200)
+  puzzleRating      Int       @default(1000)
+  puzzleStreak      Int       @default(0)
+  dailyPuzzlesUsed  Int       @default(0)
+  dailyAnalysesUsed Int       @default(0)
+  lastDailyReset    DateTime  @default(now())
+  gamesPlayed       Int       @default(0)
+  gamesWon          Int       @default(0)
+  gamesDraw         Int       @default(0)
+  equippedBoard     String    @default("board_obsidian")
+  equippedPieces    String    @default("pieces_classic")
+  equippedEffect    String    @default("effect_gold_spark")
+  equippedFrame     String    @default("frame_none")
+  ownedCosmetics    String    @default("[\"board_obsidian\",\"pieces_classic\",\"effect_gold_spark\",\"frame_none\"]")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  transactions WalletTransaction[]
+  whiteGames   Game[]              @relation("WhitePlayer")
+  blackGames   Game[]              @relation("BlackPlayer")
+}
+
+model WalletTransaction {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type             String // stars_purchase | match_stake | match_win | match_refund | pro_subscription | cosmetic_purchase
+  amount           Int // positive = credit, negative = debit
+  starsSpent       Int?
+  telegramChargeId String?  @unique
+  description      String
+  createdAt        DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Game {
+  id             String    @id @default(cuid())
+  inviteCode     String?   @unique
+  mode           String // friend | matchmaking | bot | daily
+  status         String    @default("waiting") // waiting | active | finished | aborted
+  timeControlId  String
+  category       String // bullet | blitz | rapid | daily
+  initialMs      Int
+  incrementMs    Int
+  stakeCrystals  Int       @default(0)
+  potCrystals    Int       @default(0)
+  rakeCrystals   Int       @default(0)
+  winnerPayout   Int       @default(0)
+  fen            String    @default("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+  pgn            String    @default("")
+  movesJson      String    @default("[]")
+  whiteId        String?
+  blackId        String?
+  white          User?     @relation("WhitePlayer", fields: [whiteId], references: [id])
+  black          User?     @relation("BlackPlayer", fields: [blackId], references: [id])
+  whiteTimeMs    Int
+  blackTimeMs    Int
+  lastMoveAt     DateTime?
+  winnerId       String?
+  endReason      String?
+  whiteEloDelta  Int       @default(0)
+  blackEloDelta  Int       @default(0)
+  createdAt      DateTime  @default(now())
+  finishedAt     DateTime?
+
+  @@index([status])
+  @@index([whiteId])
+  @@index([blackId])
+}
