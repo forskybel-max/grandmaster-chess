@@ -281,11 +281,9 @@ export function HomeScreen({
       {/* Crisp Apple Light Header */}
       <header className="flex items-center justify-between gap-2 pt-1">
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0A0A0D] text-white shadow-[0_4px_12px_rgba(10,10,13,0.18)]">
-            <GrandmasterCrest className="h-[18px] w-[18px]" />
-          </div>
+          <GrandmasterCrest className="h-[28px] w-[28px] shrink-0" />
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="font-display whitespace-nowrap text-sm font-bold tracking-tight text-[#0A0A0D]">
+            <span className="font-display whitespace-nowrap text-[15px] font-bold tracking-tight text-[#0A0A0D]">
               GRANDMASTER
             </span>
             {user.isPro && (
