@@ -88,8 +88,24 @@ async function bootstrap() {
     brand: 'GRANDMASTER',
     botEnabled: bot.isEnabled(),
     botUsername: bot.getBotUsername(),
+    webhookMode: process.env.TELEGRAM_USE_WEBHOOK === 'true',
     devAuthEnabled: process.env.ALLOW_DEV_AUTH !== 'false',
   }));
+
+  // Telegram Bot Webhook endpoint for serverless Cloud Run (scales to 0 when idle!)
+  app.post('/api/telegram/webhook', async (req, reply) => {
+    const secret = req.headers['x-telegram-bot-api-secret-token'];
+    if (secret !== bot.getWebhookSecret()) {
+      reply.code(401);
+      return { ok: false };
+    }
+    try {
+      await bot.handleWebhookUpdate(req.body);
+    } catch (err) {
+      console.error('[Webhook] Update error:', (err as Error).message);
+    }
+    return { ok: true };
+  });
 
   app.get('/api/me', async (req) => {
     const user = await requireUser(req);

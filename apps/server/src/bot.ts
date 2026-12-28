@@ -150,6 +150,15 @@ export class TelegramBotService {
     });
   }
 
+  public async handleWebhookUpdate(update: unknown) {
+    if (!this.bot) return;
+    await this.bot.handleUpdate(update as Parameters<Bot['handleUpdate']>[0]);
+  }
+
+  public getWebhookSecret(): string {
+    return process.env.TELEGRAM_WEBHOOK_SECRET || 'gm_chess_wh_2026';
+  }
+
   public async start() {
     if (!this.bot) {
       console.log('[Bot] TELEGRAM_BOT_TOKEN not set — running in Dev Simulator mode.');
@@ -159,7 +168,8 @@ export class TelegramBotService {
       console.error('[Bot] Middleware error:', err.message);
     });
     try {
-      const me = await this.bot.api.getMe();
+      await this.bot.init();
+      const me = this.bot.botInfo;
       this.botUsername = me.username ?? this.botUsername;
 
       // Auto-configure Telegram Menu Button & bot commands when running on HTTPS
@@ -179,14 +189,24 @@ export class TelegramBotService {
           .catch(() => {});
       }
 
-      this.bot
-        .start({
+      if (process.env.TELEGRAM_USE_WEBHOOK === 'true' && this.webAppUrl.startsWith('https://')) {
+        const webhookUrl = `${this.webAppUrl.replace(/\/$/, '')}/api/telegram/webhook`;
+        await this.bot.api.setWebhook(webhookUrl, {
+          secret_token: this.getWebhookSecret(),
           drop_pending_updates: true,
-          onStart: () => console.log(`[Bot] Telegram bot @${me.username} started (long-polling).`),
-        })
-        .catch((err) => {
-          console.error('[Bot] Polling stopped:', (err as Error).message);
         });
+        console.log(`[Bot] Telegram bot @${me.username} configured in Webhook mode -> ${webhookUrl}`);
+      } else {
+        await this.bot.api.deleteWebhook({ drop_pending_updates: false }).catch(() => {});
+        this.bot
+          .start({
+            drop_pending_updates: true,
+            onStart: () => console.log(`[Bot] Telegram bot @${me.username} started (long-polling).`),
+          })
+          .catch((err) => {
+            console.error('[Bot] Polling stopped:', (err as Error).message);
+          });
+      }
     } catch (err) {
       console.error('[Bot] Failed to start bot:', err);
     }
