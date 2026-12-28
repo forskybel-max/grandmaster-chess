@@ -83,14 +83,30 @@ async function bootstrap() {
 
   // === REST API ===
 
-  app.get('/api/health', async () => ({
-    ok: true,
-    brand: 'GRANDMASTER',
-    botEnabled: bot.isEnabled(),
-    botUsername: bot.getBotUsername(),
-    webhookMode: process.env.TELEGRAM_USE_WEBHOOK === 'true',
-    devAuthEnabled: process.env.ALLOW_DEV_AUTH !== 'false',
-  }));
+  app.get('/api/health', async () => {
+    let dbConnected = false;
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      dbConnected = true;
+    } catch (err) {
+      console.error('[Health] DB check failed:', (err as Error).message);
+    }
+    const dbUrl = process.env.DATABASE_URL || '';
+    const dbProvider =
+      dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://')
+        ? 'postgresql'
+        : 'sqlite';
+    return {
+      ok: dbConnected,
+      brand: 'GRANDMASTER',
+      dbConnected,
+      dbProvider,
+      botEnabled: bot.isEnabled(),
+      botUsername: bot.getBotUsername(),
+      webhookMode: process.env.TELEGRAM_USE_WEBHOOK === 'true',
+      devAuthEnabled: process.env.ALLOW_DEV_AUTH !== 'false',
+    };
+  });
 
   // Telegram Bot Webhook endpoint for serverless Cloud Run (scales to 0 when idle!)
   app.post('/api/telegram/webhook', async (req, reply) => {

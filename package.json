@@ -8,6 +8,7 @@
     "apps/*"
   ],
   "scripts": {
+    "start": "node apps/server/scripts/start.mjs",
     "dev": "concurrently -n SERVER,WEB -c cyan,magenta \"npm run dev --workspace=@grandmaster/server\" \"npm run dev --workspace=@grandmaster/web\"",
     "dev:server": "npm run dev --workspace=@grandmaster/server",
     "dev:web": "npm run dev --workspace=@grandmaster/web",

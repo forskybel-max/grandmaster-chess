@@ -18,10 +18,19 @@ if (isPostgres && schema.includes('provider = "sqlite"')) {
   schema = schema.replace('provider = "sqlite"', 'provider = "postgresql"');
   fs.writeFileSync(schemaPath, schema, 'utf8');
   execSync('npx prisma generate', { cwd: serverDir, stdio: 'inherit' });
+} else if (!isPostgres && schema.includes('provider = "postgresql"')) {
+  console.log('[Boot] Switching Prisma datasource to SQLite...');
+  schema = schema.replace('provider = "postgresql"', 'provider = "sqlite"');
+  fs.writeFileSync(schemaPath, schema, 'utf8');
+  execSync('npx prisma generate', { cwd: serverDir, stdio: 'inherit' });
 }
 
-console.log(`[Boot] Syncing Prisma schema (${isPostgres ? 'PostgreSQL' : 'SQLite'})...`);
-execSync('npx prisma db push --skip-generate', { cwd: serverDir, stdio: 'inherit' });
+if (!isPostgres || process.env.RUN_DB_PUSH_ON_BOOT === 'true') {
+  console.log(`[Boot] Syncing Prisma schema (${isPostgres ? 'PostgreSQL' : 'SQLite'})...`);
+  execSync('npx prisma db push --skip-generate', { cwd: serverDir, stdio: 'inherit' });
+} else {
+  console.log('[Boot] Using pre-synced PostgreSQL schema (fast boot).');
+}
 
 console.log('[Boot] Starting GRANDMASTER server...');
 await import('../dist/index.js');
